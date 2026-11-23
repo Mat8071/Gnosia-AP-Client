@@ -38,6 +38,10 @@ More QOL changes will be added in later versions (Making events more common is o
 ## How to install
 - First of all, install the [AP World](https://github.com/Mat8071/Gnosia-Archipelago-Randomizer/releases) and make a yaml using the [Options Creator](https://archipelago.gg/tutorial/Archipelago/other_en#options-creator) or a similar tool.
 - Then, install [BepInEx](https://github.com/BepInEx/BepInEx/releases) in your game's installation folder.
+
+  If you are **NOT** on a Windows system, you should check [this page](https://docs.bepinex.dev/articles/advanced/proton_wine.html) which explains additional steps to set it up for Proton/Wine.
+
+  If you are specifically on SteamOS you might also need to use version 5.4.22 of BepInEx, open Steam's launch options for the game and add `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
 - Run the game once with BepInEx installed.
 - Download the [Client](https://github.com/Mat8071/Gnosia-AP-Client/releases).
 - Extract the .zip into the BepInEx/plugins folder. Make sure there's only one /GnosiaArchipelagoRandomizer/ folder, not two. (the final structure should look like this: GNOSIA/BepInEx/plugins/GnosiaArchipelagoRandomizer/GnosiaArchipelagoRandomizer.dll).

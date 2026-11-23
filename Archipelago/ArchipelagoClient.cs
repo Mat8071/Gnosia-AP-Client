@@ -161,7 +161,7 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
                 {
                     //Get Slot Data
                     var slotData = ServerData.SlotData;
-                    CheckVersionCompatibility(slotData.Version);
+                    CheckVersionCompatibility(slotData);
                     var options = slotData.Options;
                     enableDeathLink = options?.DeathLink ?? false;
 
@@ -543,44 +543,75 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
             return DeathLinkHandler;
         }
 
-        private bool CheckVersionCompatibility(string version)
+        private bool CheckVersionCompatibility(ArchipelagoData.SlotDataContents slotData)
         {
-            string newerClientMessage =
-                "The version of the client you're using is much newer " +
-                "than the version of the AP World used to generate the MultiWorld " +
-                "and is almost certainly incompatible. Please either regenerate the " +
-                "MultiWorld with a newer version of the AP World (recommended) or " +
-                "downgrade your client.";
-
-            string olderClientMessage =
-                "The version of the client you're using is much older " +
-                "than the version of the AP World used to generate the MultiWorld " +
-                "and is almost certainly incompatible. Please update your client to " +
-                "avoid compatibility issues.";
-
-            if (version == null)
+            try
             {
-                ArchipelagoConsole.LogMessage(newerClientMessage);
-                Plugin.BepinLogger.LogError(newerClientMessage);
+                string version = slotData.Version;
+                string newerClientMessage =
+                    "The version of the client you're using is much newer " +
+                    "than the version of the AP World used to generate the MultiWorld " +
+                    "and is almost certainly incompatible. Please either regenerate the " +
+                    "MultiWorld with a newer version of the AP World (recommended) or " +
+                    "downgrade your client.";
+
+                string olderClientMessage =
+                    "The version of the client you're using is much older " +
+                    "than the version of the AP World used to generate the MultiWorld " +
+                    "and is almost certainly incompatible. Please update your client to " +
+                    "avoid compatibility issues.";
+                string undeterminedIncompatibilityMessage =
+                    "The version of the client you're using is almost certainly incompatible " +
+                    "with the version of the AP World used to generate the MultiWorld. " +
+                    "Please either update your client and AP World to the latest versions " +
+                    "or make sure they are compatible otherwise.";
+
+                //Check that version is actually a version
+                if (!Version.TryParse(version, out Version apWorldVersion))
+                {
+                    ArchipelagoConsole.LogMessage(undeterminedIncompatibilityMessage);
+                    Plugin.BepinLogger.LogError(undeterminedIncompatibilityMessage);
+                    return false;
+                }
+
+                Version pluginVersion = new Version(Plugin.PluginVersion);
+
+                //Compare Versions
+
+                if (pluginVersion.Major != apWorldVersion.Major ||
+                    pluginVersion.Minor != apWorldVersion.Minor)
+                {
+                    string message = pluginVersion > apWorldVersion
+                        ? newerClientMessage
+                        : olderClientMessage;
+
+                    ArchipelagoConsole.LogMessage(message);
+                    Plugin.BepinLogger.LogError(message);
+                    return false;
+                }
+
+                //Check Slot Data for null properties
+
+                if (slotData.GetType().GetProperties().Any(p => p.GetValue(slotData) == null) ||
+                    slotData.Options.GetType().GetProperties().Any(p => p.GetValue(slotData.Options) == null))
+                {
+                    ArchipelagoConsole.LogMessage(undeterminedIncompatibilityMessage);
+                    Plugin.BepinLogger.LogError(undeterminedIncompatibilityMessage);
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                string errorMessage =
+                    "There was an unexpected error while checking for version compatibility. " +
+                    "Please make sure you're using compatible versions of the AP World and Client. " +
+                    "If you keep playing, please be wary that this could cause unexpected behavior.";
+                ArchipelagoConsole.LogMessage(errorMessage);
+                Plugin.BepinLogger.LogError(errorMessage + $"\nException: {e}");
                 return false;
             }
-
-            Version pluginVersion = new Version(Plugin.PluginVersion);
-            Version apWorldVersion = new Version(version);
-
-            if (pluginVersion.Major != apWorldVersion.Major ||
-                pluginVersion.Minor != apWorldVersion.Minor)
-            {
-                string message = pluginVersion > apWorldVersion
-                    ? newerClientMessage
-                    : olderClientMessage;
-
-                ArchipelagoConsole.LogMessage(message);
-                Plugin.BepinLogger.LogError(message);
-                return false;
-            }
-
-            return true;
         }
     }
 }

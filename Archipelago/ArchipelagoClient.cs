@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using Archipelago.MultiClient.Net;
@@ -27,6 +28,35 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
         public static ArchipelagoData ServerData = new();
         private DeathLinkHandler DeathLinkHandler;
         private ArchipelagoSession session;
+
+        public string UUID 
+        { 
+            get 
+            {
+                //If a UUID is already loaded, return the uuid
+                if (uuid != null)
+                    return uuid;
+                //Otherwise, try to load the uuid
+                string SaveDirectory = $"{UnityEngine.Application.persistentDataPath}/Archipelago";
+                string FilePath = $"{SaveDirectory}/uuid";
+                if (!Directory.Exists(SaveDirectory))
+                {
+                    //Archipelago Directory does not exist. Let's create it
+                    Directory.CreateDirectory(SaveDirectory);
+                }
+                if (!File.Exists(FilePath))
+                {
+                    //UUID not found. Let's create a new one and save it
+                    uuid = Guid.NewGuid().ToString();
+                    File.WriteAllText(FilePath, uuid);
+                    return uuid;
+                }
+                uuid = File.ReadAllText(FilePath);
+                return uuid;
+            } 
+        }
+
+        private string uuid = null;
 
         /// <summary>
         /// call to connect to an Archipelago session. Connection info should already be set up on ServerData
@@ -77,6 +107,7 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
                             ServerData.SlotName,
                             ItemsHandlingFlags.AllItems,
                             new Version(APVersion),
+                            uuid: UUID,
                             password: ServerData.Password,
                             requestSlotData: ServerData.NeedSlotData
                         )));

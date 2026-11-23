@@ -330,7 +330,7 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
         /// <summary>
         /// something went wrong, or we need to properly disconnect from the server. cleanup and re null our session
         /// </summary>
-        private void Disconnect()
+        public void Disconnect()
         {
             if (session != null)
             {

@@ -154,6 +154,11 @@ namespace GnosiaArchipelagoRandomizer
             }
         }
 
+        private void OnDestroy()
+        {
+            ArchipelagoClient.Disconnect();
+        }
+
         public static void CompleteGoal()
         {
             try

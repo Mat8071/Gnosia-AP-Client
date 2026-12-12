@@ -559,6 +559,11 @@ namespace GnosiaArchipelagoRandomizer.Patches.Optional
                                     }
                                     tutorialBits.Add(23); //Flag for seeing bug tutorial
                                 }
+                                else
+                                {
+                                    //If roles ARE randomized, reset setup settings (they start with 1 engineer set)
+                                    Plugin.ResetSetupSettings(mydata);
+                                }
                                 foreach (int bit in tutorialBits)
                                 {
                                     mydata.baseData.sce_all_flg |= (1UL << bit);

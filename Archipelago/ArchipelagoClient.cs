@@ -213,6 +213,11 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
                         harmony.CreateClassProcessor(typeof(ExpMultiplierPatch)).Patch();
                         Plugin.BepinLogger.LogInfo("ExpMultiplierPatch Applied!");
                     }
+                    if ((options?.EventRecovery ?? ArchipelagoData.EventRecovery.ExperienceBonus) != ArchipelagoData.EventRecovery.Vanilla)
+                    {
+                        harmony.CreateClassProcessor(typeof(EventRecoveryPatch)).Patch();
+                        Plugin.BepinLogger.LogInfo("EventRecoveryPatch Applied!");
+                    }
                     if (options?.AllowGenderSpecificLogic ?? false)
                     {
                         harmony.CreateClassProcessor(typeof(MoreRespecPatch)).Patch();

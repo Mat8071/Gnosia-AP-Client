@@ -72,6 +72,7 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
             public bool? AddWinAgainstRoleLocations { get; set; }
             public TutorialHandling? TutorialHandling { get; set; }
             public int? ExpMultiplier { get; set; }
+            public EventRecovery? EventRecovery { get; set; }
             public bool? AllowGenderSpecificLogic { get; set; }
         }
 
@@ -86,6 +87,13 @@ namespace GnosiaArchipelagoRandomizer.Archipelago
             Vanilla = 0,
             Skip = 1,
             SkipAndRemoveLocations = 2,
+        }
+
+        public enum EventRecovery
+        {
+            Vanilla = 0,
+            ExperienceBonus = 1,
+            AlwaysFull = 2,
         }
 
         public ArchipelagoData()
